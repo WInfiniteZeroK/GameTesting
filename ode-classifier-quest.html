@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODE Detective Quest — Order · Linearity · Separability</title>
+<style>
+:root{
+  --bg:#0f1226;--bg2:#171b3a;--card:#1d2248;--card2:#252b5c;--ink:#eef0ff;--mute:#a9b0e0;
+  --acc:#7c8cff;--acc2:#ff7ad9;--good:#35d49a;--bad:#ff5d73;--warn:#ffc857;--line:#323a7a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:var(--hh,0px)}
+body{touch-action:manipulation;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 700px at 10% -10%,#262c6b 0%,transparent 60%),radial-gradient(900px 600px at 100% 0%,#4a1d5c 0%,transparent 55%),var(--bg);color:var(--ink);min-height:100vh;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:rgba(15,18,38,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1050px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.2px;font-size:1.1rem}
+.logo span{color:var(--acc2)}
+.lvl{flex:1;min-width:220px}
+.lvl .t{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute)}
+.lvl .t b{color:var(--ink)}
+.bar{height:10px;background:#0b0e22;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem;white-space:nowrap}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+nav{max-width:1050px;margin:auto;display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;border-radius:10px;padding:7px 14px;color:var(--mute);font-weight:600}
+nav button.on{background:var(--card2);border-color:var(--line);color:var(--ink)}
+main{max-width:1050px;margin:auto;padding:18px 16px 70px}
+section{display:none}
+section.on{display:block}
+h1,h2,h3{margin:.2em 0 .4em}
+h2{font-size:1.5rem}
+p{margin:.4em 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.callout{background:linear-gradient(135deg,#2c3380,#4b2a78);border-radius:14px;padding:14px 18px;font-size:1.08rem;margin:12px 0;border:1px solid #5560c9}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.mini{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.mini .m{font-size:1.15rem;display:block;margin:.3em 0}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.tag.g{background:rgba(53,212,154,.18);color:var(--good)}
+.tag.r{background:rgba(255,93,115,.18);color:var(--bad)}
+.tag.y{background:rgba(255,200,87,.18);color:var(--warn)}
+.tag.b{background:rgba(124,140,255,.2);color:var(--acc)}
+ul.clean{padding-left:1.1em;margin:.4em 0}
+ul.clean li{margin:.3em 0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pills button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:700}
+.pills button.on{background:var(--acc);color:#0b0e22;border-color:var(--acc)}
+.lesson{display:none}.lesson.on{display:block}
+.btn{background:var(--acc);color:#0b0e22;border:0;border-radius:12px;padding:10px 18px;font-weight:800;box-shadow:0 4px 0 #4856c9;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4856c9}
+.btn.sec{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #151a40;border:1px solid var(--line)}
+.btn.ok{background:var(--good);box-shadow:0 4px 0 #1f9a70}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* math */
+math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;font-size:1.15em}
+.eq,.m{font-size:1.15em}
+.eq math,.m math{font-size:1em}
+sup,sub{font-size:.7em;line-height:0}
+/* scroll shadows: a glow appears at an edge only when the equation overflows that side */
+.eqcard{border:2px solid var(--line);border-radius:16px;padding:22px 14px;font-size:clamp(1.3rem,3.6vw,2rem);text-align:center;margin:12px 0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;
+  background:
+    linear-gradient(90deg,#0e1130 40%,rgba(14,17,48,0)) left center/32px 100% no-repeat local,
+    linear-gradient(270deg,#0e1130 40%,rgba(14,17,48,0)) right center/32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%,rgba(124,140,255,.6),rgba(124,140,255,0)) left center/14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%,rgba(124,140,255,.6),rgba(124,140,255,0)) right center/14px 100% no-repeat scroll,
+    #0e1130}
+.eqcard math{font-size:1em}
+.callout .eqcard{margin:8px 0;font-size:clamp(1rem,3.4vw,1.3rem)}
+.tap{padding:2px 8px;margin:0 2px;border-radius:10px;border:2px dashed #5b66c8;cursor:pointer;transition:.15s}
+.tap:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+@media(hover:hover){.tap:hover{background:rgba(124,140,255,.25);transform:translateY(-2px)}}
+.tap.good{background:rgba(53,212,154,.25);border:2px solid var(--good);cursor:default}
+.tap.bad{background:rgba(255,93,115,.25);border:2px solid var(--bad);animation:shake .35s}
+.solved .tap{cursor:default;pointer-events:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gamebox{background:var(--bg2);border:2px solid var(--acc);border-radius:18px;padding:16px;margin:16px 0}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute)}
+.gamehead b{color:var(--warn)}
+.instr{text-align:center;color:var(--mute);margin:.2em 0 .6em}
+.msg{min-height:3em;text-align:center;padding:6px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.center{text-align:center}
+
+/* 2x2 grid */
+.quad{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}
+.quad>div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.quad .h{background:transparent;border:0;color:var(--mute);font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* flow */
+.flow{display:grid;gap:12px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.step .n{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0e22;font-weight:900;display:grid;place-items:center;font-size:1.2rem}
+
+/* lab */
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chips button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-family:"Cambria Math",Cambria,serif;font-size:1.05rem}
+.chips button.on{border-color:var(--acc);background:var(--card2)}
+.chips button.done::after{content:" ✓";color:var(--good)}
+.steps{margin:10px 0}
+.steps .s{background:var(--card2);border-left:4px solid var(--acc);border-radius:10px;padding:8px 12px;margin:8px 0;animation:pop .3s}
+.steps .s .eq{display:block;text-align:center;font-size:1.35rem;margin-top:4px}
+.verdict{border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:700;text-align:center}
+.verdict.g{background:rgba(53,212,154,.18);color:var(--good)}
+.verdict.r{background:rgba(255,93,115,.18);color:var(--bad)}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+/* quest */
+.worlds{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.world{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center;position:relative;transition:.15s}
+@media(hover:hover){.world:not(.locked):hover{transform:translateY(-4px);border-color:var(--acc)}}
+.world .ic{font-size:2.6rem}
+.world.locked{opacity:.55}
+.world .stars{font-size:1.4rem;letter-spacing:3px;color:var(--warn);margin:6px 0}
+.world .stars s{text-decoration:none;color:#3b4285}
+.world.boss{border-color:var(--acc2);background:linear-gradient(160deg,#3a1d5c,var(--card))}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hearts{font-size:1.4rem;letter-spacing:2px}
+.pips{display:flex;gap:5px}
+.pips i{width:26px;height:8px;border-radius:99px;background:#0b0e22;border:1px solid var(--line)}
+.pips i.done{background:var(--good)}.pips i.cur{background:var(--acc)}.pips i.miss{background:var(--bad)}
+.opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.opt{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 22px;font-weight:800;font-size:1.05rem;min-width:110px;transition:.12s}
+@media(hover:hover){.opt:hover:not([disabled]){border-color:var(--acc);transform:translateY(-2px)}}
+.opt.sel{border-color:var(--acc);background:#323b8c}
+.opt.right{background:rgba(53,212,154,.25);border-color:var(--good)}
+.opt.wrong{background:rgba(255,93,115,.25);border-color:var(--bad)}
+.row{margin:6px 0 10px}
+.row .lab{text-align:center;color:var(--mute);font-weight:700;margin-bottom:2px}
+.fb{border-radius:14px;padding:12px 16px;margin:12px 0;animation:pop .25s}
+.fb.good{background:rgba(53,212,154,.14);border:1px solid var(--good)}
+.fb.bad{background:rgba(255,93,115,.14);border:1px solid var(--bad)}
+.fb p{margin:.35em 0}
+.fb .trap{color:var(--warn)}
+.hint{background:rgba(255,200,87,.12);border:1px dashed var(--warn);border-radius:12px;padding:8px 12px;margin:8px 0;color:var(--warn)}
+.timerbar{height:14px}
+.big{font-size:2.6rem;font-weight:900}
+.badges{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.badge{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.badge .ic{font-size:2.4rem;filter:grayscale(1) opacity(.35)}
+.badge.got{border-color:var(--warn)}
+.badge.got .ic{filter:none}
+.badge small{color:var(--mute)}
+#toasts{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:60;align-items:center;pointer-events:none}
+.toast{max-width:min(520px,100%);text-align:center;background:#0b0e22;border:2px solid var(--warn);border-radius:14px;padding:10px 18px;animation:pop .3s;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.xpfloat{position:fixed;z-index:70;font-weight:900;color:var(--warn);font-size:1.4rem;pointer-events:none;animation:floatup 1.1s forwards;text-shadow:0 2px 6px #000}
+@keyframes floatup{to{transform:translateY(-70px);opacity:0}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+@media(max-width:560px){.quad{grid-template-columns:1fr 1fr}.quad .h:first-child{display:none}.quad .rh{grid-column:1/-1;padding:6px 0 0}}
+
+/* touch devices: bigger targets */
+@media(pointer:coarse){
+  .iconbtn{min-width:44px;min-height:44px}
+  .tap{padding:6px 10px}
+  .opt{min-height:48px}
+  nav button,.pills button{min-height:40px}
+}
+/* phones: compact header */
+@media(max-width:600px){
+  .hbar{gap:8px 10px;padding:8px 12px}
+  .logo{flex:1;font-size:1rem}
+  .lvl{order:5;flex-basis:100%;min-width:0}
+  .chip .lbl{display:none}
+  nav{flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:0 8px 8px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;white-space:nowrap;padding:6px 6px;font-size:.85rem}
+  main{padding:14px 12px 70px}
+  .card{padding:14px}
+  .gamebox{padding:12px}
+  .eqcard{padding:18px 10px}
+}
+/* short screens (phone landscape): don't pin the header */
+@media(max-height:500px){header{position:static}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="toasts"></div>
+
+<header>
+  <div class="hbar">
+    <div class="logo">🔍 ODE <span>Detective</span></div>
+    <div class="lvl">
+      <div class="t"><span>Lv <b id="lvNum">1</b> · <b id="lvTitle">Rookie</b></span><span><b id="xpNow">0</b> / <span id="xpNext">25</span> XP</span></div>
+      <div class="bar"><i id="xpBar"></i></div>
+    </div>
+    <div class="chip" title="Best streak">🔥 <span class="lbl">Best streak: </span><b id="bestStreak">0</b></div>
+    <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
+    <button class="iconbtn" id="resetBtn" title="Reset all progress">↺</button>
+  </div>
+  <nav id="tabs">
+    <button data-tab="learn" class="on">📘 Learn</button>
+    <button data-tab="quest">⚔️ Quest</button>
+    <button data-tab="badges">🏅 Badges</button>
+    <button data-tab="cheat">🧭 Cheat sheet</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ LEARN ============ -->
+<section id="learn" class="on">
+  <p>Given any ODE, a good detective asks <b>three questions</b>. Master each lesson, play the mini-game to earn XP, then take on the Quest.</p>
+  <div class="pills" id="lpills">
+    <button data-l="1" class="on">① Order</button>
+    <button data-l="2">② Linear vs Nonlinear</button>
+    <button data-l="3">③ Separable?</button>
+  </div>
+
+  <!-- Lesson 1 -->
+  <article class="lesson on" data-l="1">
+    <h2>① Order of an ODE</h2>
+    <div class="callout">The <b>order</b> is the number of the <b>highest derivative</b> that appears in the equation.</div>
+    <div class="grid g3">
+      <div class="mini"><span class="m" data-m="@1 + 3y = x"></span><span class="tag b">order 1</span></div>
+      <div class="mini"><span class="m" data-m="@2 + 5@1 + 6y = 0"></span><span class="tag b">order 2</span></div>
+      <div class="mini"><span class="m" data-m="@4 + y = sin x"></span><span class="tag b">order 4</span></div>
+    </div>
+    <div class="card">
+      <h3>Rules of the road</h3>
+      <ul class="clean">
+        <li><b>Only look at derivatives.</b> Ignore coefficients, the right-hand side and plain <i>y</i>.</li>
+        <li><b>Powers don't count.</b> <span class="m" data-m="(@2)^{3}"></span> is still a <u>second</u> derivative → order 2 (the cube is the <i>degree</i>, a different idea).</li>
+        <li><b>Gaps are fine.</b> <span class="m" data-m="@3 + y = 0"></span> is order 3 even with no 2nd or 1st derivative.</li>
+        <li><b>Same thing, different costumes:</b> <span class="m" data-m="@2"></span> = <span class="m" data-m="y''"></span> = <span class="m" data-m="y^{(2)}"></span>. The <span class="m" data-m="^{(4)}"></span> in <span class="m" data-m="y^{(4)}"></span> means "4th derivative", not "4th power".</li>
+      </ul>
+    </div>
+    <div class="gamebox" id="game1"></div>
+    <div class="center"><button class="btn" data-goto="2">Next lesson →</button></div>
+  </article>
+
+  <!-- Lesson 2 -->
+  <article class="lesson" data-l="2">
+    <h2>② Linear vs Nonlinear</h2>
+    <div class="callout">An ODE is <b>linear</b> if it can be written as
+      <div class="eqcard"><span class="m" data-m="a_{n}(x) y^{(n)} + … + a_{1}(x) y' + a_{0}(x) y = g(x)"></span></div>
+      In words: <b><i>y</i> and its derivatives are only ever multiplied by functions of <i>x</i> and added together.</b>
+    </div>
+    <h3>Three red flags → <span class="tag r">nonlinear</span></h3>
+    <div class="grid g3">
+      <div class="mini"><div style="font-size:1.6rem">🚩 Powers</div><span class="m" data-m="y^{2},  (@1)^{3},  √y"></span><small>y or a derivative raised to a power other than 1</small></div>
+      <div class="mini"><div style="font-size:1.6rem">🚩 Products</div><span class="m" data-m="y·y',   y@1"></span><small>y-stuff multiplied by other y-stuff</small></div>
+      <div class="mini"><div style="font-size:1.6rem">🚩 Inside a function</div><span class="m" data-m="sin y,  e^{y},  ln y,  1/y"></span><small>y or a derivative trapped in sin, exp, ln, a denominator…</small></div>
+    </div>
+    <div class="card">
+      <h3>✅ Totally allowed (still linear)</h3>
+      <ul class="clean">
+        <li>Any function of <i>x</i> as a coefficient: <span class="m" data-m="x^{2}y'',  e^{x}y',  (sin x) y"></span></li>
+        <li>Anything at all on the right-hand side as long as it only has <i>x</i>: <span class="m" data-m="= ln x"></span>, <span class="m" data-m="= e^{x}"></span></li>
+        <li>Remember: <b>only <i>y</i> matters.</b> <span class="m" data-m="sin x"></span> is harmless, <span class="m" data-m="sin y"></span> is not.</li>
+      </ul>
+    </div>
+    <div class="gamebox" id="game2"></div>
+    <div class="center"><button class="btn" data-goto="3">Next lesson →</button></div>
+  </article>
+
+  <!-- Lesson 3 -->
+  <article class="lesson" data-l="3">
+    <h2>③ Separable? <small style="color:var(--mute);font-size:.6em">(first-order only!)</small></h2>
+    <div class="callout">A first-order ODE is <b>separable</b> if the right-hand side factors as
+      <div class="eqcard"><span class="m" data-m="@1 = g(x) · h(y)"></span></div>
+      a <b>product</b> of an <i>x</i>-only piece and a <i>y</i>-only piece. Then you can move every <i>y</i> to one side and every <i>x</i> to the other and integrate.
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>The test</h3>
+        <ol class="clean">
+          <li>Isolate <span class="m" data-m="@1"></span> on the left.</li>
+          <li>Try to <b>factor</b> the right side into (x-stuff) × (y-stuff).</li>
+          <li>Sums usually fail. Products pass. Look for hidden common factors!</li>
+        </ol>
+        <p><span class="tag g">passes</span> <span class="m" data-m="xy + y = y(x+1)"></span>,  <span class="m" data-m="e^{x+y} = e^{x}e^{y}"></span>,  <span class="m" data-m="x^{2}+1"></span> (h(y)=1)</p>
+        <p><span class="tag r">fails</span> <span class="m" data-m="x + y"></span>,  <span class="m" data-m="x^{2} + y^{2}"></span>,  <span class="m" data-m="sin(x + y)"></span></p>
+      </div>
+      <div class="card"><h3>Linear and separable are <u>independent</u></h3>
+        <div class="quad">
+          <div class="h"></div><div class="h">Separable</div><div class="h">Not separable</div>
+          <div class="h rh">Linear</div><div><span class="m" data-m="@1 = 2xy"></span></div><div><span class="m" data-m="@1 = x + y"></span></div>
+          <div class="h rh">Nonlinear</div><div><span class="m" data-m="@1 = y^{2}cos x"></span></div><div><span class="m" data-m="@1 = x^{2} + y^{2}"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="gamebox" id="game3"></div>
+    <div class="center"><button class="btn ok" data-tab-go="quest">Ready for the Quest ⚔️</button></div>
+  </article>
+</section>
+
+<!-- ============ QUEST ============ -->
+<section id="quest">
+  <div id="questHome">
+    <h2>Choose your mission</h2>
+    <p style="color:var(--mute)">3 hearts per mission. Answer in a row to build a streak and multiply your XP (×1.5 after 3, ×2 after 6, ×2.5 after 9, max ×3). Hints cost 5 XP. Trap questions are marked after you answer!</p>
+    <div class="worlds" id="worldGrid"></div>
+  </div>
+  <div id="questPlay" style="display:none"></div>
+</section>
+
+<!-- ============ BADGES ============ -->
+<section id="badges">
+  <h2>Your badges</h2>
+  <div class="badges" id="badgeGrid"></div>
+  <div class="card" style="margin-top:20px">
+    <h3>Stats</h3>
+    <div id="stats"></div>
+  </div>
+</section>
+
+<!-- ============ CHEAT ============ -->
+<section id="cheat">
+  <h2>The 3-step diagnosis</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><div><b>Order</b> — find the highest derivative.<br>Ignore powers and coefficients. <span class="m" data-m="(y'')^{3} + y' = 0"></span> → order <b>2</b>.</div></div>
+    <div class="step"><div class="n">2</div><div><b>Linear?</b> — hunt for red flags on <i>y</i> and its derivatives.<br>🚩 power ≠ 1 &nbsp; 🚩 product of y-terms &nbsp; 🚩 y inside sin / exp / ln / denominator.<br>No flags → linear. (Functions of <i>x</i> are always fine.)</div></div>
+    <div class="step"><div class="n">3</div><div><b>Separable?</b> — only if order = 1.<br>Write <span class="m" data-m="@1 = f(x,y)"></span> and try to factor <i>f</i> = g(x)·h(y).<br>Product ✔ &nbsp; Sum ✘ &nbsp; (hidden factor? try pulling it out!)<br>Order ≥ 2 → say "not applicable".</div></div>
+  </div>
+  <div class="card">
+    <h3>Worked examples</h3>
+    <div class="grid g2" id="cheatEx"></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================
+   Math renderer → native MathML
+   Mini-syntax: @n = dⁿy/dxⁿ, ^{..} / _{..} scripts, ' primes,
+   √a, [[..]] tappable term ([[!..]] = correct answer).
+   ============================================================ */
+const MFUNCS=new Set(['sin','cos','tan','ln','log','exp']);
+const PRIMES=['','′','″','‴','⁗'];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mi=c=>'<mi>'+esc(c)+'</mi>', mup=c=>'<mi mathvariant="normal">'+esc(c)+'</mi>';
+const TIGHT=new Set(['/','′','″','‴','⁗']);
+const mo=c=>'<mo'+(TIGHT.has(c)?' lspace="0" rspace="0"':'')+'>'+esc(c)+'</mo>';
+function mfrac(n){
+  const p=n>1?'<mn>'+n+'</mn>':'';
+  const d=p?'<msup>'+mup('d')+p+'</msup>':mup('d');
+  return '<mfrac><mrow>'+d+mi('y')+'</mrow><mrow>'+mup('d')+(p?'<msup>'+mi('x')+p+'</msup>':mi('x'))+'</mrow></mfrac>';
+}
+function mparse(src){
+  let i=0;
+  const atom=h=>({k:'a',h}), op=c=>({k:'o',h:mo(c)});
+  function word(w){
+    if(MFUNCS.has(w)) return [atom(mi(w))];
+    if(w==='e') return [atom(mup('e'))];
+    if(w.length===1) return [atom(mi(w))];
+    if(/^d[xyt]$/.test(w)) return [atom(mup('d')),atom(mi(w[1]))];
+    if(/^[a-z]{2,3}$/.test(w)&&/^[xyt]+$/.test(w)) return w.split('').map(c=>atom(mi(c)));
+    return [atom('<mtext>'+esc(w)+'</mtext>')];
+  }
+  function group(close){
+    const out=[];
+    while(i<src.length&&src[i]!==close){
+      const before=out.length;
+      item(out);
+      if(out.length===before&&src[i]===close)break;
+    }
+    return out;
+  }
+  function script(out,tag){
+    i+=2;const inner=join(group('}'));i++;
+    const last=out.length&&out[out.length-1].k==='a'?out.pop():atom('<mrow></mrow>');
+    out.push(atom('<'+tag+'>'+last.h+'<mrow>'+inner+'</mrow></'+tag+'>'));
+  }
+  function item(out){
+    const c=src[i];
+    if(c===' '){let n=0;while(src[i]===' '){i++;n++}out.push({k:n>1?'W':'s'});return}
+    if(src.startsWith('[[',i)){
+      const end=src.indexOf(']]',i);let body=src.slice(i+2,end);i=end+2;
+      const ok=body[0]==='!';if(ok)body=body.slice(1);
+      out.push(atom('<mrow class="tap" data-ok="'+(ok?1:0)+'">'+join(mparse(body))+'</mrow>'));return;
+    }
+    if(c==='@'&&/[1-9]/.test(src[i+1]||'')){out.push(atom(mfrac(+src[i+1])));i+=2;return}
+    if(c==='('){i++;const inner=join(group(')'));i++;
+      // only stretch around tall content; stretched glyphs are wider than plain ones
+      const f=inner.includes('<mfrac')?'':' stretchy="false"';
+      out.push(atom('<mrow><mo'+f+'>(</mo>'+inner+'<mo'+f+'>)</mo></mrow>'));return}
+    if((c==='^'||c==='_')&&src[i+1]==='{'){script(out,c==='^'?'msup':'msub');return}
+    if(c==="'"){let n=0;while(src[i]==="'"){i++;n++}
+      const last=out.length&&out[out.length-1].k==='a'?out.pop():atom('<mrow></mrow>');
+      out.push(atom('<mrow>'+last.h+mo(PRIMES[n]||'′'.repeat(n))+'</mrow>'));return}
+    if(c==='√'){i++;const tmp=[];while(src[i]===' ')i++;item(tmp);
+      out.push(atom('<msqrt>'+join(tmp)+'</msqrt>'));return}
+    if(/[0-9.]/.test(c)){let s='';while(/[0-9.]/.test(src[i]||''))s+=src[i++];out.push(atom('<mn>'+s+'</mn>'));return}
+    if(/[A-Za-z]/.test(c)){let s='';while(/[A-Za-z]/.test(src[i]||''))s+=src[i++];out.push(...word(s));return}
+    i++;out.push(op(c==='-'?'−':c));
+  }
+  return group(undefined);
+}
+function join(items){
+  let h='';
+  items.forEach((t,k)=>{
+    if(t.k==='a'||t.k==='o'){h+=t.h;return}
+    if(t.k==='W'){h+='<mspace width="0.6em"></mspace>';return}
+    const p=items[k-1],n=items[k+1];
+    if(p&&n&&p.k==='a'&&n.k==='a')h+='<mspace width="0.17em"></mspace>';
+  });
+  return h;
+}
+function R(s){
+  return '<math display="inline" displaystyle="true">'+join(mparse(s))+'</math>';
+}
+
+/* ============================================================
+   State, XP, badges
+   ============================================================ */
+const KEY='odeDetective.v1';
+const fresh=()=>({xp:0,badges:{},worlds:{},tap:{},lab:{},mute:false,stats:{correct:0,answered:0,traps:0,bestStreak:0,light:0}});
+let S; try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'));S.stats=Object.assign(fresh().stats,S.stats)}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TITLES=['Rookie','Apprentice','Equation Sleuth','Integrator','Analyst','Professor','Differential Master'];
+const need=l=>25*(l-1)*(l-1);
+const levelOf=xp=>Math.floor(Math.sqrt(xp/25))+1;
+
+function hud(){
+  const l=levelOf(S.xp), a=need(l), b=need(l+1);
+  $('#lvNum').textContent=l;
+  $('#lvTitle').textContent=TITLES[Math.min(l-1,TITLES.length-1)];
+  $('#xpNow').textContent=S.xp; $('#xpNext').textContent=b;
+  $('#xpBar').style.width=(100*(S.xp-a)/(b-a))+'%';
+  $('#bestStreak').textContent=S.stats.bestStreak;
+  $('#muteBtn').textContent=S.mute?'🔇':'🔊';
+}
+function floatXP(txt,el){
+  const r=(el||$('#xpBar')).getBoundingClientRect();
+  const d=document.createElement('div');d.className='xpfloat';d.textContent=txt;
+  d.style.left=(r.left+r.width/2-20)+'px';d.style.top=(r.top)+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
+}
+function addXP(n,el){
+  const before=levelOf(S.xp);
+  S.xp=Math.max(0,S.xp+n);save();
+  if(n>0){floatXP('+'+n+' XP',el);}else if(n<0){floatXP(n+' XP',el);}
+  const after=levelOf(S.xp);
+  hud();
+  if(after>before){toast('⬆️ Level up! You are now <b>'+TITLES[Math.min(after-1,TITLES.length-1)]+'</b> (Lv '+after+')');confetti(160);tone([523,659,784,1046],.12)}
+}
+const BADGES={
+  first:{ic:'🩸',n:'First Blood',d:'Get your first answer right.'},
+  scholar:{ic:'🎓',n:'Scholar',d:'Finish every mini-game in the Learn tab.'},
+  w1:{ic:'🏝️',n:'Order Officer',d:'Clear Order Outpost.'},
+  w2:{ic:'🌊',n:'Linear Lifeguard',d:'Clear Linear Lagoon.'},
+  w3:{ic:'🧪',n:'Separation Specialist',d:'Clear Separation Station.'},
+  boss:{ic:'👑',n:'Boss Slayer',d:'Clear the Boss Lab.'},
+  streak5:{ic:'🔥',n:'On Fire',d:'Get a streak of 5 correct answers.'},
+  flawless:{ic:'⭐',n:'Flawless',d:'Earn 3 stars on any mission.'},
+  trap:{ic:'🪤',n:'Trap Spotter',d:'Dodge 5 trap questions.'},
+  light:{ic:'⚡',n:'Lightning Brain',d:'Score 8+ in the Lightning Round.'},
+  master:{ic:'🧠',n:'Master of ODEs',d:'Earn 3 stars in every mission.'}
+};
+function award(id){
+  if(S.badges[id])return;
+  S.badges[id]=1;save();
+  toast('🏅 Badge unlocked: <b>'+BADGES[id].n+'</b>');confetti(100);tone([660,880,1100],.1);
+}
+function toast(html){
+  const t=document.createElement('div');t.className='toast';t.innerHTML=html;
+  $('#toasts').appendChild(t);setTimeout(()=>t.remove(),3600);
+}
+
+/* sound */
+let AC;
+function tone(freqs,dur=.1,type='triangle'){
+  if(S.mute)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    freqs=[].concat(freqs);
+    freqs.forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type=type;o.frequency.value=f;g.gain.value=.08;
+      o.connect(g);g.connect(AC.destination);
+      const t=AC.currentTime+i*dur;
+      g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.6);
+      o.start(t);o.stop(t+dur*1.7);
+    });
+  }catch(e){}
+}
+const sOK=()=>tone([660,880],.08), sBAD=()=>tone([220,160],.14,'sawtooth');
+
+/* confetti */
+const cv=$('#confetti'),cx=cv.getContext('2d');let bits=[],raf=0;
+function sizeCv(){const r=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}addEventListener('resize',sizeCv);sizeCv();
+/* keep in-page scrolling clear of the sticky header */
+function setHH(){const h=$('header');document.documentElement.style.setProperty('--hh',getComputedStyle(h).position==='sticky'?(h.offsetHeight+8)+'px':'0px')}
+addEventListener('resize',setHH);setHH();
+function confetti(n=120){
+  const cols=['#7c8cff','#ff7ad9','#35d49a','#ffc857','#ff5d73'];
+  for(let i=0;i<n;i++)bits.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+3,c:cols[i%5],a:Math.random()*6,life:0});
+  if(!raf)raf=requestAnimationFrame(stepC);
+}
+function stepC(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.a+=.2;b.life++;cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=b.c;cx.fillRect(-b.r,-b.r/2,b.r*2,b.r);cx.restore()});
+  bits=bits.filter(b=>b.y<innerHeight+20&&b.life<140);
+  raf=bits.length?requestAnimationFrame(stepC):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ============================================================
+   Question bank
+   o = order, l = linear?, s = separable? (only meaningful if o===1)
+   ow / lw / sw = explanation overrides, trap = warning, ta = trap aspect
+   ============================================================ */
+const BANK=[
+ {eq:'@1 = 2xy',o:1,l:true,s:true,sw:'The right side is (2x)·(y): an x-only factor times a y-only factor. Separate: (1/y) dy = 2x dx.'},
+ {eq:'@2 + 4y = 0',o:2,l:true,s:null},
+ {eq:'(@1)^{2} + y = x',o:1,l:false,s:false,lw:'The first derivative is squared → power ≠ 1 → nonlinear.',sw:'Solving gives dy/dx = ±√(x − y). The x and y are tangled inside a sum under a root; no factorisation into g(x)·h(y).'},
+ {eq:'@3 + (@2)^{4} + y = 0',o:3,l:false,s:null,ow:'The exponent 4 is the degree, not the order. The highest derivative present is the 3rd.',lw:'The second derivative is raised to the 4th power → nonlinear.',trap:'Don\'t let the big exponent fool you: powers never change the order.',ta:'o'},
+ {eq:'@1 = x + y',o:1,l:true,s:false,sw:'x + y is a SUM; it cannot be written as g(x)·h(y).',trap:'Linear but NOT separable. The two questions are independent!',ta:'s'},
+ {eq:'@1 = e^{x+y}',o:1,l:false,s:true,lw:'y sits inside the exponential function e^{x+y} → nonlinear.',sw:'Exponent rule: e^{x+y} = e^{x}·e^{y}, a product of an x-piece and a y-piece.',trap:'It looks like a tangled sum, but the exponent rule turns it into a product.',ta:'s'},
+ {eq:'@2 + y@1 = 0',o:2,l:false,s:null,lw:'y multiplies y′ — a product of y-terms → nonlinear.'},
+ {eq:'@2 + sin y = 0',o:2,l:false,s:null,lw:'y is trapped inside sin → nonlinear. (sin x would have been fine!)'},
+ {eq:'x@1 + y = x^{3}',o:1,l:true,s:false,sw:'Divide by x: dy/dx = x² − y/x. A difference of an x-term and a mixed term; it cannot be factored into g(x)·h(y).'},
+ {eq:'@1 = y^{2}cos x',o:1,l:false,s:true,lw:'y is squared → nonlinear.',sw:'(cos x)·(y²): x-only times y-only → separate: y⁻² dy = cos x dx.'},
+ {eq:'@1 = y/x',o:1,l:true,s:true,sw:'y/x = (1/x)·(y): product of an x-only and a y-only piece.'},
+ {eq:'@4 + 5@2 + 4y = sin x',o:4,l:true,s:null,ow:'Highest derivative is the 4th. The missing 3rd and 1st derivatives don\'t matter.',trap:'Gaps in the derivative list are fine, and sin x on the right is only a function of x.',ta:'o'},
+ {eq:'@2 + 3x@1 + 2y = e^{x}',o:2,l:true,s:null},
+ {eq:'@1 + y^{2} = x',o:1,l:false,s:false,lw:'y² → power ≠ 1 → nonlinear.',sw:'dy/dx = x − y²: a difference, not a product. (This is a Riccati equation.)'},
+ {eq:'y@1 = x',o:1,l:false,s:true,lw:'y·y′ is a product of y-terms → nonlinear.',sw:'dy/dx = x/y = (x)·(1/y). Separate: y dy = x dx.',trap:'Innocent-looking, yet y·y′ is a product → nonlinear. And it\'s still separable!',ta:'l'},
+ {eq:'@3 + x^{2}@1 - 5y = x',o:3,l:true,s:null},
+ {eq:'@1 = y + sin x',o:1,l:true,s:false,sw:'y + sin x is a sum of a y-term and an x-term. No product, so not separable.'},
+ {eq:'@1 = x cos y',o:1,l:false,s:true,lw:'y is inside cos → nonlinear.',sw:'(x)·(cos y): separate as (1/cos y) dy = x dx.'},
+ {eq:'@1 = xy + y',o:1,l:true,s:true,sw:'Hidden common factor: xy + y = y(x + 1) = (x+1)·(y).',trap:'It looks like a sum, but factoring out y reveals a product.',ta:'s'},
+ {eq:'@1 = x^{2} + y^{2}',o:1,l:false,s:false,lw:'y² → nonlinear.',sw:'x² + y² is a sum of squares; no factorisation into g(x)·h(y).'},
+ {eq:'@1 = x^{2} + 1',o:1,l:true,s:true,sw:'Right side depends on x only: g(x)·h(y) with h(y) = 1. Just integrate both sides.',trap:'A right side with only x is separable (h(y) = 1)!',ta:'s'},
+ {eq:'@1 = y^{3}',o:1,l:false,s:true,lw:'y³ → power ≠ 1 → nonlinear.',sw:'Right side depends on y only: g(x) = 1, so y⁻³ dy = dx.'},
+ {eq:'(@2)^{2} + y = 0',o:2,l:false,s:null,lw:'The second derivative is squared → nonlinear.'},
+ {eq:"y''' - 2y'' + y' = e^{x}",o:3,l:true,s:null},
+ {eq:"y'' + 4y' + 4y = 0",o:2,l:true,s:null},
+ {eq:'y^{(4)} - y = 0',o:4,l:true,s:null,ow:'y^{(4)} means the 4th derivative (the brackets mean "not a power") → order 4.',trap:'Bracketed superscripts are derivative counts, not exponents.',ta:'o'},
+ {eq:"x^{2}y'' + xy' + y = 0",o:2,l:true,s:null,lw:''},
+ {eq:'@1 + e^{x}y = 0',o:1,l:true,s:true,sw:'dy/dx = (−e^x)·(y): x-only times y-only.'},
+ {eq:'@1 = sin(x + y)',o:1,l:false,s:false,lw:'y is inside sin → nonlinear.',sw:'You can\'t split sin(x + y) into a product of an x-part and a y-part (the angle-addition formula gives a SUM of products).',trap:'A sum inside a function does not factor.',ta:'s'},
+ {eq:'@1 = (x+1)(y-2)',o:1,l:true,s:true,sw:'Already a product: (x+1)·(y−2), with the first factor x-only and the second y-only.',lw:'Expanding gives dy/dx = (x+1)y − 2(x+1): y appears only to the first power with x-coefficients → linear.'}
+];
+
+const GEN={
+  linYes:'Every y-term (y, y′, y″ …) has power 1, none are multiplied together, none sit inside a function, and the coefficients involve only x → linear.',
+};
+const ORD=['','1st','2nd','3rd','4th'];
+function why(q,a){
+  if(a==='o') return q.ow||('The highest derivative present is the '+ORD[q.o]+' derivative → order '+q.o+'.');
+  if(a==='l') return q.l ? (q.lw||GEN.linYes) : q.lw;
+  if(a==='s') return q.o!==1 ? 'Separability is only tested for first-order ODEs, and this one is order '+q.o+'.' : q.sw;
+}
+function correct(q,a){
+  if(a==='o')return String(q.o);
+  if(a==='l')return q.l?'lin':'non';
+  return q.o!==1?'na':(q.s?'sep':'not');
+}
+const ASP={
+  o:{q:'What is the ORDER of this ODE?',opts:[['1','1st order'],['2','2nd order'],['3','3rd order'],['4','4th order']],name:'Order',
+     hint:'Ignore powers and coefficients. Find the derivative with the most d\'s / primes.'},
+  l:{q:'Linear or nonlinear?',opts:[['lin','Linear'],['non','Nonlinear']],name:'Linearity',
+     hint:'Check for 3 red flags on y-terms: power ≠ 1, products of y-terms, y inside sin/exp/ln/denominator. Functions of x are always fine.'},
+  s:{q:'Is it separable?',opts:[['sep','Separable'],['not','Not separable']],name:'Separable',
+     hint:'Isolate dy/dx, then try to factor the right side as (x-stuff)×(y-stuff). Sums fail; look for hidden common factors.'}
+};
+const optsOf=(a,boss)=> (a==='s'&&boss)?ASP.s.opts.concat([['na','N/A (not 1st order)']]):ASP[a].opts;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+function showTab(t){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $$('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
+  if(t!=='quest')stopLight();
+  if(t==='quest')renderWorlds();
+  if(t==='badges')renderBadges();
+  scrollTo({top:0});
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
+function showLesson(l){
+  $$('#lpills button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));
+  $$('.lesson').forEach(a=>a.classList.toggle('on',a.dataset.l==l));
+  scrollTo({top:0});
+}
+$('#lpills').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showLesson(b.dataset.l)});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-goto]');if(g)showLesson(g.dataset.goto);
+  const t=e.target.closest('[data-tab-go]');if(t)showTab(t.dataset.tabGo);
+});
+$('#muteBtn').onclick=()=>{S.mute=!S.mute;save();hud()};
+$('#resetBtn').onclick=()=>{if(confirm('Reset ALL progress (XP, stars, badges)?')){S=fresh();save();hud();location.reload()}};
+
+/* ============================================================
+   Learn: tap games
+   ============================================================ */
+function checkScholar(){
+  const all=T1.every((_,i)=>S.tap['o'+i])&&T2.every((_,i)=>S.tap['l'+i])&&LAB.every((_,i)=>S.lab[i]&&S.lab[i].f);
+  if(all)award('scholar');
+}
+function mountTap(root,items,kind,o){
+  let i=0,solved=false;
+  function draw(){
+    const it=items[i];solved=false;
+    root.innerHTML=
+     '<div class="gamehead"><b>'+o.title+'</b><span>Example '+(i+1)+' / '+items.length+(S.tap[kind+i]?' ✓':'')+'</span></div>'+
+     '<div class="eqcard">'+R(it.eq)+'</div><div class="instr">'+o.instr+'</div>'+
+     (o.none?'<div class="center"><button class="btn sec" data-none>✅ Nothing wrong — it\'s linear</button></div>':'')+
+     '<div class="msg" aria-live="polite"></div><div class="center"><button class="btn" data-next style="display:none">Next ▶</button></div>';
+    root.querySelectorAll('.tap').forEach(t=>{t.setAttribute('tabindex','0');t.setAttribute('role','button')});
+  }
+  function win(text){
+    solved=true;
+    const first=!S.tap[kind+i];
+    S.tap[kind+i]=1;save();
+    root.querySelector('.eqcard').classList.add('solved');
+    const m=root.querySelector('.msg');m.className='msg good';m.innerHTML='🎉 '+text+(first?' <b>+10 XP</b>':'');
+    root.querySelector('[data-next]').style.display='';
+    if(i===items.length-1)root.querySelector('[data-next]').textContent='Play again ↺';
+    if(first)addXP(10,m);
+    sOK();checkScholar();
+  }
+  function lose(text,el){
+    const m=root.querySelector('.msg');m.className='msg bad';m.innerHTML='🤔 '+text;sBAD();
+    if(el){el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),600)}
+  }
+  root.addEventListener('click',e=>{
+    if(solved&&!e.target.closest('[data-next]'))return;
+    const it=items[i];
+    if(e.target.closest('[data-next]')){i=(i+1)%items.length;draw();return}
+    if(e.target.closest('[data-none]')){
+      if(it.none)win(it.ok);else lose('Look again — at least one term breaks the rules.');return;
+    }
+    const t=e.target.closest('.tap');if(!t)return;
+    if(t.dataset.ok==='1'){t.classList.add('good');win(it.ok)}
+    else lose(it.no||o.no,t);
+  });
+  // keyboard: Enter / Space on a focused term acts like a tap
+  root.addEventListener('keydown',e=>{
+    const t=e.target.closest&&e.target.closest('.tap');
+    if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+  });
+  draw();
+}
+const T1=[
+ {eq:'[[!@2]] + 5[[@1]] + 6y = 0',ok:'Highest derivative is d²y/dx² → <b>order 2</b>.'},
+ {eq:'x[[@1]] + [[!(@2)^{3}]] + y = 0',ok:'It\'s the 2nd derivative (the cube is only its power) → <b>order 2</b>.'},
+ {eq:"[[y']] + 2[[y'']] + [[!y''']] + y = 0",ok:"y‴ is the third derivative → <b>order 3</b>."},
+ {eq:"[[!y^{(4)}]] + [[y'']] = sin x",ok:'y⁽⁴⁾ = fourth derivative (not a 4th power) → <b>order 4</b>.'},
+ {eq:'[[!(@1)^{5}]] + y = x',ok:'The only derivative is the 1st, whatever its power → <b>order 1</b>.'},
+];
+const T2=[
+ {eq:'[[x^{2}@2]] + [[e^{x}@1]] + [[y sin x]] = ln x',none:true,ok:'No red flags: y-terms all have power 1, only x-functions multiply them → <b>linear</b>.'},
+ {eq:'[[@2]] + [[!y@1]] = 0',ok:'y·y′ — a product of y-terms. <b>Nonlinear.</b>'},
+ {eq:'[[@1]] + [[!y^{2}]] = x',ok:'y² has power 2. <b>Nonlinear.</b>'},
+ {eq:'[[@2]] + [[!sin y]] = 0',ok:'y trapped inside sin. <b>Nonlinear.</b>'},
+ {eq:'[[!(@1)^{2}]] + [[y]] = x',ok:'The derivative is squared. <b>Nonlinear.</b>'},
+ {eq:'[[@1]] + [[!e^{y}]] = x',ok:'y inside an exponential. <b>Nonlinear.</b>'},
+ {eq:'[[@3]] + [[x@1]] + [[(x+1)y]] = e^{x}',none:true,ok:'Coefficients x and (x+1) involve only x; e^x on the right is fine → <b>linear</b>.'}
+];
+mountTap($('#game1'),T1,'o',{title:'🎮 Tap the HIGHEST derivative',instr:'Tap the term that tells you the order.',no:'That derivative is lower than another one in the equation. Look for the biggest!'});
+mountTap($('#game2'),T2,'l',{title:'🎮 Culprit hunter',instr:'Tap the term that makes it NONLINEAR — or press the button if nothing is wrong.',none:true,no:'That term is fine — it only has first-power y-terms with x-coefficients. Keep looking.'});
+
+/* ============================================================
+   Learn: separation lab
+   ============================================================ */
+const LAB=[
+ {eq:'@1 = 2xy',sep:true,steps:[
+   ['The right-hand side is f(x, y) = 2xy','@1 = 2xy'],
+   ['Factor into (x-part)·(y-part)','@1 = (2x)·(y)'],
+   ['Move all y to the left, all x to the right','(1/y) dy = 2x dx'],
+   ['Integrate both sides','ln|y| = x^{2} + C']]},
+ {eq:'@1 = x + y',sep:false,steps:[
+   ['The right-hand side is f(x, y) = x + y','@1 = x + y'],
+   ['It\'s a SUM. Can we write x + y = g(x)·h(y)?','x + y  =  g(x)·h(y)  ?'],
+   ['Quick proof it can\'t: at y = 0 and y = 1 the ratio would be (x+1)/x, which would have to be constant in x — it isn\'t.','(x + 1)/x ≠ constant']]},
+ {eq:'@1 = xy + y',sep:true,steps:[
+   ['Looks like a sum… but both terms share y!','@1 = xy + y'],
+   ['Pull out the common factor y','@1 = y(x + 1)'],
+   ['Now it is (y-part)·(x-part). Separate:','(1/y) dy = (x + 1) dx'],
+   ['Integrate','ln|y| = x^{2}/2 + x + C']]},
+ {eq:'@1 = e^{x+y}',sep:true,steps:[
+   ['Exponent rule: e^{a+b} = e^{a}·e^{b}','@1 = e^{x+y}'],
+   ['Split the exponential','@1 = e^{x} · e^{y}'],
+   ['Separate','e^{−y} dy = e^{x} dx'],
+   ['Integrate','−e^{−y} = e^{x} + C']]},
+ {eq:'@1 = x^{2} + y^{2}',sep:false,steps:[
+   ['The right-hand side is f(x, y) = x² + y²','@1 = x^{2} + y^{2}'],
+   ['A sum of an x-term and a y-term. No common factor to pull out.','x^{2} + y^{2}  ≠  g(x)·h(y)']]},
+ {eq:'@1 = sin(x + y)',sep:false,steps:[
+   ['f(x, y) = sin(x + y)','@1 = sin(x + y)'],
+   ['x and y are fused inside the function. Angle-addition gives sin x cos y + cos x sin y — a SUM of products, not one product.','sin(x+y) = sin x cos y + cos x sin y']]},
+ {eq:'@1 = y^{2}cos x',sep:true,steps:[
+   ['Already a product: (y²)·(cos x)','@1 = y^{2} cos x'],
+   ['Separate','y^{−2} dy = cos x dx'],
+   ['Integrate','−1/y = sin x + C']]}
+];
+(function(){
+  const root=$('#game3');let cur=-1,phase=0,shown=0;
+  function chips(){return '<div class="chips">'+LAB.map((l,i)=>'<button data-i="'+i+'" class="'+(i===cur?'on ':'')+(S.lab[i]&&S.lab[i].f?'done':'')+'">'+R(l.eq)+'</button>').join('')+'</div>'}
+  function draw(){
+    let h='<div class="gamehead"><b>🎮 Separation lab</b><span>Predict first, then watch the test run</span></div>'+chips();
+    if(cur<0){h+='<p class="instr">Pick an equation above to start.</p>'}
+    else{
+      const L=LAB[cur];
+      h+='<div class="eqcard">'+R(L.eq)+'</div>';
+      if(phase===0){
+        h+='<div class="instr">Your prediction: is it separable?</div><div class="opts"><button class="opt" data-p="1">Separable</button><button class="opt" data-p="0">Not separable</button></div>';
+      }else{
+        h+='<div class="steps">'+L.steps.slice(0,shown).map((s,k)=>'<div class="s"><b>Step '+(k+1)+'.</b> '+s[0].replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>')+'<span class="eq">'+R(s[1])+'</span></div>').join('')+'</div>';
+        if(shown<L.steps.length)h+='<div class="center"><button class="btn" data-step>Next step ▶</button></div>';
+        else h+='<div class="verdict '+(L.sep?'g':'r')+'">'+(L.sep?'✅ Separable — the right side factors into g(x)·h(y).':'❌ Not separable — it will not factor into g(x)·h(y).')+'</div><div class="center"><button class="btn sec" data-nextlab>Next equation ▶</button></div>';
+      }
+    }
+    h+='<div class="msg" id="labMsg" aria-live="polite"></div>';
+    root.innerHTML=h;
+  }
+  // keep the newest step / verdict button on screen
+  function reveal(){const b=root.querySelector('[data-step],[data-nextlab]');if(b)b.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  root.addEventListener('click',e=>{
+    const c=e.target.closest('.chips button');
+    if(c){cur=+c.dataset.i;phase=0;shown=0;draw();return}
+    const p=e.target.closest('[data-p]');
+    if(p){
+      const L=LAB[cur],ok=(p.dataset.p==='1')===L.sep;
+      S.lab[cur]=S.lab[cur]||{};
+      phase=1;shown=1;draw();
+      const m=$('#labMsg');
+      if(ok){m.className='msg good';m.innerHTML='🎯 Great prediction!'+(S.lab[cur].p?'':' <b>+8 XP</b>');if(!S.lab[cur].p){S.lab[cur].p=1;addXP(8,m)}sOK()}
+      else{m.className='msg bad';m.innerHTML='Not quite — watch why.';sBAD()}
+      save();reveal();return;
+    }
+    if(e.target.closest('[data-step]')){
+      shown++;const L=LAB[cur];
+      if(shown===L.steps.length){S.lab[cur]=S.lab[cur]||{};S.lab[cur].f=1;save();checkScholar()}
+      draw();reveal();return;
+    }
+    if(e.target.closest('[data-nextlab]')){cur=(cur+1)%LAB.length;phase=0;shown=0;draw()}
+  });
+  draw();
+})();
+
+/* ============================================================
+   Quest
+   ============================================================ */
+const WORLDS=[
+ {id:1,ic:'🏝️',name:'Order Outpost',kind:'o',desc:'Find the order of 5 ODEs.',n:5,badge:'w1'},
+ {id:2,ic:'🌊',name:'Linear Lagoon',kind:'l',desc:'Linear or nonlinear? 5 rounds.',n:5,badge:'w2'},
+ {id:3,ic:'🧪',name:'Separation Station',kind:'s',desc:'First-order ODEs: separable or not?',n:5,badge:'w3'},
+ {id:4,ic:'👑',name:'Boss Lab',kind:'boss',desc:'Full diagnosis: order + linearity + separability.',n:5,badge:'boss',boss:true}
+];
+const unlocked=id=> id===1 || (S.worlds[id-1]&&S.worlds[id-1].stars>=1);
+const lightUnlocked=()=>S.worlds[3]&&S.worlds[3].stars>=1;
+
+function renderWorlds(){
+  $('#questHome').style.display='';$('#questPlay').style.display='none';
+  let h=WORLDS.map(w=>{
+    const st=(S.worlds[w.id]||{}).stars||0,lock=!unlocked(w.id);
+    return '<div class="world '+(w.boss?'boss ':'')+(lock?'locked':'')+'">'+
+      '<div class="ic">'+(lock?'🔒':w.ic)+'</div><h3>'+w.name+'</h3><p style="color:var(--mute)">'+w.desc+'</p>'+
+      '<div class="stars">'+'★'.repeat(st)+'<s>'+'★'.repeat(3-st)+'</s></div>'+
+      '<button class="btn" '+(lock?'disabled':'')+' data-w="'+w.id+'">'+(lock?'Clear previous mission':(st?'Play again':'Start'))+'</button></div>';
+  }).join('');
+  const lock=!lightUnlocked(),best=S.stats.light;
+  h+='<div class="world '+(lock?'locked':'')+'"><div class="ic">'+(lock?'🔒':'⚡')+'</div><h3>Lightning Round</h3><p style="color:var(--mute)">60 seconds. Any question type. Wrong answer = −3 s.</p><div class="stars" style="font-size:1rem">Best: '+best+'</div><button class="btn" '+(lock?'disabled':'')+' data-w="L">'+(lock?'Clear Separation Station':'Go!')+'</button></div>';
+  $('#worldGrid').innerHTML=h;
+}
+$('#worldGrid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-w]');if(!b||b.disabled)return;
+  if(b.dataset.w==='L')startLight();else startWorld(+b.dataset.w);
+});
+
+let Q=null; // current world session
+function pickQs(w){
+  let pool=BANK.filter(q=>w.kind==='s'?q.o===1:true);
+  if(w.kind==='o'){ // aim for variety of orders
+    const byO=shuffle(pool).sort(()=>Math.random()-.5);pool=byO;
+  }
+  return shuffle(pool).slice(0,w.n);
+}
+const multOf=s=>Math.min(3,1+.5*Math.floor(s/3));
+
+function startWorld(id){
+  const w=WORLDS.find(x=>x.id===id);
+  Q={w,qs:pickQs(w),i:0,hearts:3,wrong:0,streak:0,done:[],hinted:false,answered:false,sel:{}};
+  $('#questHome').style.display='none';$('#questPlay').style.display='';
+  drawQ();
+}
+function aspects(){return Q.w.boss?['o','l','s']:[Q.w.kind]}
+function drawQ(){
+  const q=Q.qs[Q.i],boss=Q.w.boss;Q.answered=false;Q.hinted=false;Q.sel={};
+  let h='<div class="card" style="margin-top:0"><div class="qhead"><div><b>'+Q.w.ic+' '+Q.w.name+'</b></div>'+
+    '<div class="pips">'+Q.qs.map((_,k)=>'<i class="'+(Q.done[k]===1?'done':Q.done[k]===0?'miss':k===Q.i?'cur':'')+'"></i>').join('')+'</div>'+
+    '<div class="chip">🔥 '+Q.streak+' · ×'+multOf(Q.streak)+'</div>'+
+    '<div class="hearts" id="hearts">'+'❤️'.repeat(Q.hearts)+'🖤'.repeat(3-Q.hearts)+'</div></div>'+
+    '<div class="eqcard">'+R(q.eq)+'</div>';
+  aspects().forEach(a=>{
+    h+='<div class="row" data-a="'+a+'"><div class="lab">'+(boss?ASP[a].name+' — ':'')+ASP[a].q+'</div><div class="opts">'+
+      optsOf(a,boss).map(o=>'<button class="opt" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div></div>';
+  });
+  if(boss)h+='<div class="center"><button class="btn" id="diag" disabled>🔍 Diagnose!</button></div>';
+  h+='<div id="hintBox"></div><div id="fbBox"></div>'+
+     '<div class="center" style="margin-top:8px"><button class="btn sec" id="hintBtn">💡 Hint (−5 XP)</button> <button class="btn sec" id="quitBtn">Quit</button></div></div>';
+  $('#questPlay').innerHTML=h;
+  scrollTo({top:0});
+}
+$('#questPlay').addEventListener('click',e=>{
+  if(!Q)return;
+  if(e.target.closest('#quitBtn')){Q=null;renderWorlds();return}
+  if(e.target.closest('#hintBtn')){
+    if(Q.answered)return;
+    const as=aspects();
+    $('#hintBox').innerHTML=as.map(a=>'<div class="hint">💡 <b>'+ASP[a].name+':</b> '+ASP[a].hint+'</div>').join('');
+    if(!Q.hinted){Q.hinted=true;addXP(-Math.min(5,S.xp),e.target)}
+    return;
+  }
+  if(e.target.closest('#nextBtn')){nextQ();return}
+  if(e.target.closest('#diag')){submit();return}
+  const o=e.target.closest('.opt');
+  if(o&&!Q.answered){
+    const row=o.closest('.row'),a=row.dataset.a;
+    Q.sel[a]=o.dataset.v;
+    row.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===o));
+    if(Q.w.boss){$('#diag').disabled=!aspects().every(k=>Q.sel[k])}
+    else submit();
+  }
+});
+function submit(){
+  if(Q.answered)return;Q.answered=true;
+  const q=Q.qs[Q.i],as=aspects(),boss=Q.w.boss;
+  const res=as.map(a=>({a,given:Q.sel[a],right:correct(q,a)}));
+  const nOK=res.filter(r=>r.given===r.right).length,all=nOK===as.length;
+  // mark buttons
+  res.forEach(r=>{
+    $$('#questPlay .row[data-a="'+r.a+'"] .opt').forEach(b=>{
+      b.disabled=true;
+      if(b.dataset.v===r.right)b.classList.add('right');
+      else if(b.dataset.v===r.given)b.classList.add('wrong');
+    });
+  });
+  if($('#diag'))$('#diag').disabled=true;
+  S.stats.answered++;
+  let gain=0;
+  if(all){
+    Q.streak++;Q.done[Q.i]=1;
+    if(Q.streak>S.stats.bestStreak){S.stats.bestStreak=Q.streak}
+    if(Q.streak>=5)award('streak5');
+  }else{
+    Q.streak=0;Q.wrong++;Q.hearts--;Q.done[Q.i]=0;
+  }
+  const m=multOf(Q.streak||0);
+  gain=Math.round(nOK*10*(all?m:1));
+  S.stats.correct+=nOK?1:0;
+  if(nOK)award('first');
+  const trapped=q.trap&&(boss||q.ta===as[0]);
+  if(trapped&&all){S.stats.traps++;if(S.stats.traps>=5)award('trap')}
+  save();
+  let fb='<div class="fb '+(all?'good':'bad')+'"><p><b>'+(all?(boss?'✅ Perfect diagnosis!':'✅ Correct!'):(nOK&&boss?'🟡 Partly right.':'❌ Not quite.'))+'</b> '+(gain?'<b>+'+gain+' XP</b>'+(all&&m>1?' (streak ×'+m+')':''):'')+'</p>';
+  res.forEach(r=>{
+    const ok=r.given===r.right;
+    fb+='<p>'+(ok?'✔':'✘')+' <b>'+ASP[r.a].name+':</b> '+why(q,r.a)+'</p>';
+  });
+  if(trapped)fb+='<p class="trap">⚠️ Trap question: '+q.trap+'</p>';
+  const last=Q.i===Q.qs.length-1,dead=Q.hearts<=0;
+  fb+='<div class="center"><button class="btn" id="nextBtn">'+(dead?'See result':last?'Finish ▶':'Next ▶')+'</button></div></div>';
+  $('#fbBox').innerHTML=fb;
+  requestAnimationFrame(()=>$('#nextBtn').scrollIntoView({behavior:'smooth',block:'nearest'}));
+  $('#hearts').textContent='❤️'.repeat(Q.hearts)+'🖤'.repeat(3-Q.hearts);
+  if(gain)addXP(gain,$('#fbBox'));
+  all?sOK():sBAD();
+  if(all&&Q.streak%3===0)confetti(60);
+}
+function nextQ(){
+  if(Q.hearts<=0||Q.i===Q.qs.length-1){finishWorld();return}
+  Q.i++;drawQ();
+}
+function finishWorld(){
+  const dead=Q.hearts<=0,w=Q.w;
+  const stars=dead?0:(Q.wrong===0?3:Q.wrong===1?2:1);
+  let h='<div class="card center"><div class="big">'+(dead?'💔 Out of hearts':'🎉 Mission complete!')+'</div>'+
+    '<div class="stars" style="font-size:2.4rem;color:var(--warn);letter-spacing:6px">'+'★'.repeat(stars)+'<span style="color:#3b4285">'+'★'.repeat(3-stars)+'</span></div>';
+  if(dead){h+='<p>Review the cheat sheet and try again — you keep the XP you earned!</p>'}
+  else{
+    const bonus=20+10*stars,prev=(S.worlds[w.id]||{}).stars||0;
+    h+='<p>Mission bonus: <b>+'+bonus+' XP</b></p>';
+    S.worlds[w.id]={stars:Math.max(prev,stars)};save();
+    addXP(bonus,$('#xpBar'));confetti(stars*70+40);tone([523,659,784,1046],.12);
+    award(w.badge);if(stars===3)award('flawless');
+    if(WORLDS.every(x=>(S.worlds[x.id]||{}).stars===3))award('master');
+    if(w.id===3&&!prev)toast('⚡ Lightning Round unlocked!');
+    if(w.id<4&&!prev)toast('🔓 Next mission unlocked!');
+  }
+  h+='<div style="margin-top:10px"><button class="btn" id="againBtn">Play again</button> <button class="btn sec" id="homeBtn">Mission menu</button></div></div>';
+  const id=w.id;Q=null;
+  $('#questPlay').innerHTML=h;scrollTo({top:0});
+  $('#againBtn').onclick=()=>startWorld(id);
+  $('#homeBtn').onclick=renderWorlds;
+}
+
+/* ---------- Lightning round ---------- */
+let L=null;
+function stopLight(){if(L&&L.timer)clearInterval(L.timer);L=null}
+function startLight(){
+  stopLight();Q=null;
+  L={score:0,combo:0,t:60,q:null,a:null,lock:false,last:-1};
+  $('#questHome').style.display='none';$('#questPlay').style.display='';
+  $('#questPlay').innerHTML='<div class="card"><div class="qhead"><b>⚡ Lightning Round</b><div class="chip">Score <b id="lScore">0</b></div><div class="chip" id="lCombo">Combo 0</div></div>'+
+    '<div class="bar timerbar" style="margin:10px 0"><i id="lBar" style="width:100%"></i></div><div id="lBody"></div><div class="center"><button class="btn sec" id="lQuit">Quit</button></div></div>';
+  $('#lQuit').onclick=()=>{stopLight();renderWorlds()};
+  scrollTo({top:0});
+  L.timer=setInterval(()=>{
+    if(!L)return;
+    L.t-=.1;$('#lBar').style.width=Math.max(0,L.t/60*100)+'%';
+    if(L.t<=0)endLight();
+  },100);
+  nextL();
+}
+function nextL(){
+  if(!L)return;
+  let k;do{k=Math.random()*BANK.length|0}while(k===L.last);
+  L.last=k;L.q=BANK[k];
+  const as=['o','l'].concat(L.q.o===1?['s']:[]);
+  L.a=as[Math.random()*as.length|0];L.lock=false;
+  $('#lBody').innerHTML='<div class="eqcard">'+R(L.q.eq)+'</div><div class="lab center" style="color:var(--mute);font-weight:700">'+ASP[L.a].name+' — '+ASP[L.a].q+'</div><div class="opts" id="lOpts">'+
+    optsOf(L.a).map(o=>'<button class="opt" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
+}
+$('#questPlay').addEventListener('click',e=>{
+  if(!L||L.lock)return;
+  const o=e.target.closest('#lOpts .opt');if(!o)return;
+  L.lock=true;
+  const right=correct(L.q,L.a),ok=o.dataset.v===right;
+  $$('#lOpts .opt').forEach(b=>{b.disabled=true;if(b.dataset.v===right)b.classList.add('right')});
+  if(!ok)o.classList.add('wrong');
+  if(ok){L.score++;L.combo++;L.t=Math.min(60,L.t+(L.combo%3===0?2:0));sOK()}
+  else{L.combo=0;L.t-=3;sBAD()}
+  $('#lScore').textContent=L.score;$('#lCombo').textContent='Combo '+L.combo;
+  setTimeout(nextL,ok?350:900);
+});
+function endLight(){
+  const sc=L.score;stopLight();
+  const xp=sc*5;
+  const newBest=sc>S.stats.light;if(newBest)S.stats.light=sc;
+  save();
+  if(sc>=8)award('light');
+  addXP(xp,$('#xpBar'));if(sc>0)confetti(Math.min(200,sc*20));
+  $('#questPlay').innerHTML='<div class="card center"><div class="big">⏱️ Time!</div><p style="font-size:1.4rem">Score: <b>'+sc+'</b> '+(newBest&&sc>0?'🏆 New best!':'')+'</p><p>You earned <b>+'+xp+' XP</b></p>'+
+    '<button class="btn" id="againL">Play again</button> <button class="btn sec" id="homeL">Mission menu</button></div>';
+  $('#againL').onclick=startLight;$('#homeL').onclick=renderWorlds;scrollTo({top:0});
+}
+
+/* ============================================================
+   Badges / stats / cheat sheet
+   ============================================================ */
+function renderBadges(){
+  $('#badgeGrid').innerHTML=Object.keys(BADGES).map(k=>{
+    const b=BADGES[k],got=S.badges[k];
+    return '<div class="badge '+(got?'got':'')+'"><div class="ic">'+b.ic+'</div><b>'+b.n+'</b><br><small>'+b.d+'</small></div>';
+  }).join('');
+  const n=Object.keys(S.badges).length;
+  $('#stats').innerHTML='<p>Badges: <b>'+n+' / '+Object.keys(BADGES).length+'</b> · Questions answered: <b>'+S.stats.answered+'</b> · Best streak: <b>'+S.stats.bestStreak+'</b> · Trap questions dodged: <b>'+S.stats.traps+'</b> · Lightning best: <b>'+S.stats.light+'</b></p>';
+}
+const CHEAT=[
+ {eq:'(@2)^{3} + y@1 = x'},
+ {eq:'@1 = xy + y'},
+ {eq:'@1 = x + y'},
+ {eq:'@2 + 3x@1 + 2y = e^{x}'}
+];
+const CHEAT_TXT=[
+ ['Order <b>2</b> (cube is just a power)','<b>Nonlinear</b> (cubed derivative, and y·y′)','Separable? <i>N/A</i> — not first order'],
+ ['Order <b>1</b>','<b>Linear</b>','<b>Separable</b>: y(x + 1) — factor out y!'],
+ ['Order <b>1</b>','<b>Linear</b>','<b>Not separable</b>: x + y is a sum'],
+ ['Order <b>2</b>','<b>Linear</b> (x-coefficients, e^x on the right)','Separable? <i>N/A</i>']
+];
+$('#cheatEx').innerHTML=CHEAT.map((c,i)=>'<div class="mini"><div class="eq" style="font-size:1.35rem">'+R(c.eq)+'</div><ul class="clean" style="text-align:left">'+CHEAT_TXT[i].map(t=>'<li>'+t+'</li>').join('')+'</ul></div>').join('');
+
+/* render static math */
+$$('.m[data-m]').forEach(el=>el.innerHTML=R(el.dataset.m));
+hud();setHH();
+</script>
+</body>
+</html>
