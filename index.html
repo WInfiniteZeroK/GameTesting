@@ -25,6 +25,15 @@ header{position:sticky;top:0;z-index:20;background:rgba(15,18,38,.88);-webkit-ba
 .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem;white-space:nowrap}
 .iconbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+.settings{position:relative;flex:none}
+.settings summary{list-style:none;display:grid;place-items:center;min-width:38px;min-height:38px}
+.settings summary::-webkit-details-marker{display:none}
+.settings-menu{position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.settings-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;background:transparent;border:0;border-radius:8px}
+.settings-menu button:hover{background:var(--card2)}
+.settings-menu .danger{color:var(--bad)}
+button:focus-visible,summary:focus-visible,.eqcard:focus-visible,.fb:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 nav{max-width:1050px;margin:auto;display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap}
 nav button{background:transparent;border:1px solid transparent;border-radius:10px;padding:7px 14px;color:var(--mute);font-weight:600}
 nav button.on{background:var(--card2);border-color:var(--line);color:var(--ink)}
@@ -72,6 +81,8 @@ sup,sub{font-size:.7em;line-height:0}
     radial-gradient(farthest-side at 100% 50%,rgba(124,140,255,.6),rgba(124,140,255,0)) right center/14px 100% no-repeat scroll,
     #0e1130}
 .eqcard math{font-size:1em}
+.eqhint{display:none;text-align:center;color:var(--mute);font-size:.82rem;margin:-6px 0 10px}
+.eqcard.is-overflowing+.eqhint{display:block}
 .callout .eqcard{margin:8px 0;font-size:clamp(1rem,3.4vw,1.3rem)}
 .tap{padding:2px 8px;margin:0 2px;border-radius:10px;border:2px dashed #5b66c8;cursor:pointer;transition:.15s}
 .tap:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
@@ -120,23 +131,29 @@ sup,sub{font-size:.7em;line-height:0}
 .world .stars{font-size:1.4rem;letter-spacing:3px;color:var(--warn);margin:6px 0}
 .world .stars s{text-decoration:none;color:#3b4285}
 .world.boss{border-color:var(--acc2);background:linear-gradient(160deg,#3a1d5c,var(--card))}
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.hearts{font-size:1.4rem;letter-spacing:2px}
-.pips{display:flex;gap:5px}
-.pips i{width:26px;height:8px;border-radius:99px;background:#0b0e22;border:1px solid var(--line)}
-.pips i.done{background:var(--good)}.pips i.cur{background:var(--acc)}.pips i.miss{background:var(--bad)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mission-name{font-size:1.05rem}
+.qstatus{display:flex;gap:8px;flex-wrap:wrap}
+.statusitem{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;text-align:center;min-width:88px}
+.statusitem>span{display:block;color:var(--mute);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.statusitem>b{font-size:.92rem;white-space:nowrap}
+.hearts{letter-spacing:1px;margin-right:4px}
 .opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .opt{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 22px;font-weight:800;font-size:1.05rem;min-width:110px;transition:.12s}
 @media(hover:hover){.opt:hover:not([disabled]){border-color:var(--acc);transform:translateY(-2px)}}
-.opt.sel{border-color:var(--acc);background:#323b8c}
+.opt.sel{border-color:var(--acc);background:#323b8c;outline:3px solid var(--warn);outline-offset:2px}
 .opt.right{background:rgba(53,212,154,.25);border-color:var(--good)}
 .opt.wrong{background:rgba(255,93,115,.25);border-color:var(--bad)}
+.opt[disabled]{opacity:1;cursor:default}
 .row{margin:6px 0 10px}
 .row .lab{text-align:center;color:var(--mute);font-weight:700;margin-bottom:2px}
-.fb{border-radius:14px;padding:12px 16px;margin:12px 0;animation:pop .25s}
+.fb{border-radius:14px;padding:14px 16px;margin:12px 0;animation:pop .25s}
 .fb.good{background:rgba(53,212,154,.14);border:1px solid var(--good)}
 .fb.bad{background:rgba(255,93,115,.14);border:1px solid var(--bad)}
-.fb p{margin:.35em 0}
+.fb h3{margin:0 0 8px}
+.fb p{margin:.45em 0}
+.fb .answers{color:var(--ink);font-size:.92rem}
+.fb .xp{color:var(--warn);font-weight:700}
 .fb .trap{color:var(--warn)}
 .hint{background:rgba(255,200,87,.12);border:1px dashed var(--warn);border-radius:12px;padding:8px 12px;margin:8px 0;color:var(--warn)}
 .timerbar{height:14px}
@@ -166,7 +183,14 @@ sup,sub{font-size:.7em;line-height:0}
   .hbar{gap:8px 10px;padding:8px 12px}
   .logo{flex:1;font-size:1rem}
   .lvl{order:5;flex-basis:100%;min-width:0}
-  .chip .lbl{display:none}
+  header.compact .lvl{display:none}
+  header.compact .hbar{padding-top:4px;padding-bottom:4px}
+  header.compact nav{padding-bottom:4px}
+  .qhead{align-items:flex-start}
+  .mission-name{flex-basis:100%}
+  .qstatus{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .statusitem{min-width:0;padding:5px 4px}
+  .hearts{display:block;margin:0;font-size:.85rem}
   nav{flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:0 8px 8px;scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
   nav button{flex:1 0 auto;white-space:nowrap;padding:6px 6px;font-size:.85rem}
@@ -177,6 +201,9 @@ sup,sub{font-size:.7em;line-height:0}
 }
 /* short screens (phone landscape): don't pin the header */
 @media(max-height:500px){header{position:static}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -190,9 +217,13 @@ sup,sub{font-size:.7em;line-height:0}
       <div class="t"><span>Lv <b id="lvNum">1</b> · <b id="lvTitle">Rookie</b></span><span><b id="xpNow">0</b> / <span id="xpNext">25</span> XP</span></div>
       <div class="bar"><i id="xpBar"></i></div>
     </div>
-    <div class="chip" title="Best streak">🔥 <span class="lbl">Best streak: </span><b id="bestStreak">0</b></div>
-    <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
-    <button class="iconbtn" id="resetBtn" title="Reset all progress">↺</button>
+    <details class="settings" id="settingsMenu">
+      <summary class="iconbtn" aria-label="Open settings" title="Settings">⚙️</summary>
+      <div class="settings-menu">
+        <button id="muteBtn" aria-pressed="false"><span id="soundIcon" aria-hidden="true">🔊</span><span id="soundLabel">Sound on</span></button>
+        <button id="resetBtn" class="danger"><span aria-hidden="true">↺</span> Reset all progress</button>
+      </div>
+    </details>
   </div>
   <nav id="tabs">
     <button data-tab="learn" class="on">📘 Learn</button>
@@ -405,6 +436,19 @@ function join(items){
 function R(s){
   return '<math display="inline" displaystyle="true">'+join(mparse(s))+'</math>';
 }
+function eqHTML(s){
+  return '<div class="eqcard" role="region" aria-label="Equation. Use left and right arrow keys to scroll if needed." tabindex="0">'+R(s)+'</div><div class="eqhint" aria-hidden="true">↔ Swipe or use arrow keys to see the full equation</div>';
+}
+function updateEqOverflow(){
+  requestAnimationFrame(()=>$$('.eqcard').forEach(el=>el.classList.toggle('is-overflowing',el.scrollWidth>el.clientWidth+2)));
+}
+addEventListener('resize',updateEqOverflow);
+document.addEventListener('keydown',e=>{
+  const eq=e.target.closest&&e.target.closest('.eqcard');
+  if(!eq||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+  e.preventDefault();
+  eq.scrollBy({left:e.key==='ArrowRight'?80:-80,behavior:'auto'});
+});
 
 /* ============================================================
    State, XP, badges
@@ -424,8 +468,14 @@ function hud(){
   $('#lvTitle').textContent=TITLES[Math.min(l-1,TITLES.length-1)];
   $('#xpNow').textContent=S.xp; $('#xpNext').textContent=b;
   $('#xpBar').style.width=(100*(S.xp-a)/(b-a))+'%';
-  $('#bestStreak').textContent=S.stats.bestStreak;
-  $('#muteBtn').textContent=S.mute?'🔇':'🔊';
+  $('#xpBar').parentElement.setAttribute('role','progressbar');
+  $('#xpBar').parentElement.setAttribute('aria-label','Level progress');
+  $('#xpBar').parentElement.setAttribute('aria-valuemin',a);
+  $('#xpBar').parentElement.setAttribute('aria-valuemax',b);
+  $('#xpBar').parentElement.setAttribute('aria-valuenow',S.xp);
+  $('#soundIcon').textContent=S.mute?'🔇':'🔊';
+  $('#soundLabel').textContent=S.mute?'Sound off':'Sound on';
+  $('#muteBtn').setAttribute('aria-pressed',String(S.mute));
 }
 function floatXP(txt,el){
   const r=(el||$('#xpBar')).getBoundingClientRect();
@@ -574,12 +624,14 @@ function showTab(t){
   if(t!=='quest')stopLight();
   if(t==='quest')renderWorlds();
   if(t==='badges')renderBadges();
+  updateEqOverflow();
   scrollTo({top:0});
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
 function showLesson(l){
   $$('#lpills button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));
   $$('.lesson').forEach(a=>a.classList.toggle('on',a.dataset.l==l));
+  updateEqOverflow();
   scrollTo({top:0});
 }
 $('#lpills').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showLesson(b.dataset.l)});
@@ -589,6 +641,19 @@ document.addEventListener('click',e=>{
 });
 $('#muteBtn').onclick=()=>{S.mute=!S.mute;save();hud()};
 $('#resetBtn').onclick=()=>{if(confirm('Reset ALL progress (XP, stars, badges)?')){S=fresh();save();hud();location.reload()}};
+document.addEventListener('click',e=>{
+  const menu=$('#settingsMenu');
+  if(menu.open&&!menu.contains(e.target))menu.open=false;
+});
+$('#settingsMenu').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus()}
+});
+let lastScroll=0;
+addEventListener('scroll',()=>{
+  const y=scrollY;
+  $('header').classList.toggle('compact',innerWidth<=600&&y>100&&y>lastScroll);
+  lastScroll=y;
+},{passive:true});
 
 /* ============================================================
    Learn: tap games
@@ -603,7 +668,7 @@ function mountTap(root,items,kind,o){
     const it=items[i];solved=false;
     root.innerHTML=
      '<div class="gamehead"><b>'+o.title+'</b><span>Example '+(i+1)+' / '+items.length+(S.tap[kind+i]?' ✓':'')+'</span></div>'+
-     '<div class="eqcard">'+R(it.eq)+'</div><div class="instr">'+o.instr+'</div>'+
+     eqHTML(it.eq)+'<div class="instr">'+o.instr+'</div>'+
      (o.none?'<div class="center"><button class="btn sec" data-none>✅ Nothing wrong — it\'s linear</button></div>':'')+
      '<div class="msg" aria-live="polite"></div><div class="center"><button class="btn" data-next style="display:none">Next ▶</button></div>';
     root.querySelectorAll('.tap').forEach(t=>{t.setAttribute('tabindex','0');t.setAttribute('role','button')});
@@ -702,7 +767,7 @@ const LAB=[
     if(cur<0){h+='<p class="instr">Pick an equation above to start.</p>'}
     else{
       const L=LAB[cur];
-      h+='<div class="eqcard">'+R(L.eq)+'</div>';
+      h+=eqHTML(L.eq);
       if(phase===0){
         h+='<div class="instr">Your prediction: is it separable?</div><div class="opts"><button class="opt" data-p="1">Separable</button><button class="opt" data-p="0">Not separable</button></div>';
       }else{
@@ -713,6 +778,7 @@ const LAB=[
     }
     h+='<div class="msg" id="labMsg" aria-live="polite"></div>';
     root.innerHTML=h;
+    updateEqOverflow();
   }
   // keep the newest step / verdict button on screen
   function reveal(){const b=root.querySelector('[data-step],[data-nextlab]');if(b)b.scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -788,19 +854,20 @@ function startWorld(id){
 function aspects(){return Q.w.boss?['o','l','s']:[Q.w.kind]}
 function drawQ(){
   const q=Q.qs[Q.i],boss=Q.w.boss;Q.answered=false;Q.hinted=false;Q.sel={};
-  let h='<div class="card" style="margin-top:0"><div class="qhead"><div><b>'+Q.w.ic+' '+Q.w.name+'</b></div>'+
-    '<div class="pips">'+Q.qs.map((_,k)=>'<i class="'+(Q.done[k]===1?'done':Q.done[k]===0?'miss':k===Q.i?'cur':'')+'"></i>').join('')+'</div>'+
-    '<div class="chip">🔥 '+Q.streak+' · ×'+multOf(Q.streak)+'</div>'+
-    '<div class="hearts" id="hearts">'+'❤️'.repeat(Q.hearts)+'🖤'.repeat(3-Q.hearts)+'</div></div>'+
-    '<div class="eqcard">'+R(q.eq)+'</div>';
+  let h='<div class="card" style="margin-top:0"><div class="qhead"><div class="mission-name"><b>'+Q.w.ic+' '+Q.w.name+'</b></div>'+
+    '<div class="qstatus"><div class="statusitem"><span>Question</span><b>'+(Q.i+1)+' of '+Q.qs.length+'</b></div>'+
+    '<div class="statusitem"><span>Lives</span><b><span class="hearts" aria-hidden="true">'+'❤️'.repeat(Q.hearts)+'🖤'.repeat(3-Q.hearts)+'</span><span id="livesText">'+Q.hearts+' of 3</span></b></div>'+
+    '<div class="statusitem"><span>Streak</span><b id="streakText">'+Q.streak+' · XP ×'+multOf(Q.streak)+'</b></div></div></div>'+
+    eqHTML(q.eq);
   aspects().forEach(a=>{
     h+='<div class="row" data-a="'+a+'"><div class="lab">'+(boss?ASP[a].name+' — ':'')+ASP[a].q+'</div><div class="opts">'+
-      optsOf(a,boss).map(o=>'<button class="opt" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div></div>';
+      optsOf(a,boss).map(o=>'<button class="opt" data-v="'+o[0]+'" aria-pressed="false">'+o[1]+'</button>').join('')+'</div></div>';
   });
   if(boss)h+='<div class="center"><button class="btn" id="diag" disabled>🔍 Diagnose!</button></div>';
   h+='<div id="hintBox"></div><div id="fbBox"></div>'+
      '<div class="center" style="margin-top:8px"><button class="btn sec" id="hintBtn">💡 Hint (−5 XP)</button> <button class="btn sec" id="quitBtn">Quit</button></div></div>';
   $('#questPlay').innerHTML=h;
+  updateEqOverflow();
   scrollTo({top:0});
 }
 $('#questPlay').addEventListener('click',e=>{
@@ -819,7 +886,10 @@ $('#questPlay').addEventListener('click',e=>{
   if(o&&!Q.answered){
     const row=o.closest('.row'),a=row.dataset.a;
     Q.sel[a]=o.dataset.v;
-    row.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===o));
+    row.querySelectorAll('.opt').forEach(x=>{
+      x.classList.toggle('sel',x===o);
+      x.setAttribute('aria-pressed',String(x===o));
+    });
     if(Q.w.boss){$('#diag').disabled=!aspects().every(k=>Q.sel[k])}
     else submit();
   }
@@ -854,17 +924,27 @@ function submit(){
   const trapped=q.trap&&(boss||q.ta===as[0]);
   if(trapped&&all){S.stats.traps++;if(S.stats.traps>=5)award('trap')}
   save();
-  let fb='<div class="fb '+(all?'good':'bad')+'"><p><b>'+(all?(boss?'✅ Perfect diagnosis!':'✅ Correct!'):(nOK&&boss?'🟡 Partly right.':'❌ Not quite.'))+'</b> '+(gain?'<b>+'+gain+' XP</b>'+(all&&m>1?' (streak ×'+m+')':''):'')+'</p>';
+  let fb='<div class="fb '+(all?'good':'bad')+'" role="status" tabindex="-1"><h3>'+(all?(boss?'✅ Perfect diagnosis!':'✅ Correct!'):(nOK&&boss?'🟡 Partly right.':'❌ Not quite.'))+'</h3>';
   res.forEach(r=>{
     const ok=r.given===r.right;
-    fb+='<p>'+(ok?'✔':'✘')+' <b>'+ASP[r.a].name+':</b> '+why(q,r.a)+'</p>';
+    const given=ASP[r.a].opts.concat([['na','N/A (not 1st order)']]).find(o=>o[0]===r.given);
+    const right=ASP[r.a].opts.concat([['na','N/A (not 1st order)']]).find(o=>o[0]===r.right);
+    fb+='<p class="answers">'+(ok?'✔ Correct':'✘ Incorrect')+' · <b>'+ASP[r.a].name+'</b><br>Your answer: <b>'+(given?given[1]:r.given)+'</b>'+(ok?'':' · Correct answer: <b>'+(right?right[1]:r.right)+'</b>')+'</p>';
+    fb+='<p>'+why(q,r.a)+'</p>';
   });
+  if(gain)fb+='<p class="xp">+'+gain+' XP'+(all&&m>1?' (streak ×'+m+')':'')+'</p>';
   if(trapped)fb+='<p class="trap">⚠️ Trap question: '+q.trap+'</p>';
   const last=Q.i===Q.qs.length-1,dead=Q.hearts<=0;
   fb+='<div class="center"><button class="btn" id="nextBtn">'+(dead?'See result':last?'Finish ▶':'Next ▶')+'</button></div></div>';
   $('#fbBox').innerHTML=fb;
-  requestAnimationFrame(()=>$('#nextBtn').scrollIntoView({behavior:'smooth',block:'nearest'}));
-  $('#hearts').textContent='❤️'.repeat(Q.hearts)+'🖤'.repeat(3-Q.hearts);
+  $('#livesText').textContent=Q.hearts+' of 3';
+  $('#streakText').textContent=Q.streak+' · XP ×'+multOf(Q.streak);
+  $('.hearts').textContent='❤️'.repeat(Q.hearts)+'🖤'.repeat(3-Q.hearts);
+  requestAnimationFrame(()=>{
+    const feedback=$('#fbBox .fb');
+    feedback.focus({preventScroll:true});
+    feedback.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+  });
   if(gain)addXP(gain,$('#fbBox'));
   all?sOK():sBAD();
   if(all&&Q.streak%3===0)confetti(60);
@@ -920,8 +1000,9 @@ function nextL(){
   L.last=k;L.q=BANK[k];
   const as=['o','l'].concat(L.q.o===1?['s']:[]);
   L.a=as[Math.random()*as.length|0];L.lock=false;
-  $('#lBody').innerHTML='<div class="eqcard">'+R(L.q.eq)+'</div><div class="lab center" style="color:var(--mute);font-weight:700">'+ASP[L.a].name+' — '+ASP[L.a].q+'</div><div class="opts" id="lOpts">'+
+  $('#lBody').innerHTML=eqHTML(L.q.eq)+'<div class="lab center" style="color:var(--mute);font-weight:700">'+ASP[L.a].name+' — '+ASP[L.a].q+'</div><div class="opts" id="lOpts">'+
     optsOf(L.a).map(o=>'<button class="opt" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
+  updateEqOverflow();
 }
 $('#questPlay').addEventListener('click',e=>{
   if(!L||L.lock)return;
@@ -974,7 +1055,13 @@ $('#cheatEx').innerHTML=CHEAT.map((c,i)=>'<div class="mini"><div class="eq" styl
 
 /* render static math */
 $$('.m[data-m]').forEach(el=>el.innerHTML=R(el.dataset.m));
-hud();setHH();
+$$('.callout .eqcard').forEach(el=>{
+  el.setAttribute('role','region');
+  el.setAttribute('aria-label','Equation. Use left and right arrow keys to scroll if needed.');
+  el.tabIndex=0;
+  el.insertAdjacentHTML('afterend','<div class="eqhint" aria-hidden="true">↔ Swipe or use arrow keys to see the full equation</div>');
+});
+hud();setHH();updateEqOverflow();
 </script>
 </body>
 </html>
